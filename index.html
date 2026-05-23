@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAME PROMPT GENERATOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --pink:#ff2975;--cyan:#00f0ff;--yellow:#ffe600;
+  --orange:#ff6b2b;--purple:#b829ff;--green:#00ff88;
+  --bg:#080810;--card:rgba(12,12,25,0.92);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#e0e0e0;font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden}
+
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.12) 2px,rgba(0,0,0,0.12) 4px);pointer-events:none;z-index:9999}
+
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,41,117,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,41,117,0.04) 1px,transparent 1px);background-size:50px 50px;animation:gridScroll 20s linear infinite}
+@keyframes gridScroll{to{background-position:50px 50px}}
+.bg-glow1,.bg-glow2,.bg-glow3{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.bg-glow1{width:600px;height:600px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(255,41,117,0.12),transparent 70%);animation:f1 8s ease-in-out infinite}
+.bg-glow2{width:500px;height:500px;bottom:-50px;right:-50px;background:radial-gradient(circle,rgba(0,240,255,0.1),transparent 70%);animation:f2 10s ease-in-out infinite}
+.bg-glow3{width:400px;height:400px;top:40%;left:50%;background:radial-gradient(circle,rgba(184,41,255,0.08),transparent 70%);animation:f3 12s ease-in-out infinite}
+@keyframes f1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+@keyframes f2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-80px)}}
+@keyframes f3{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-40px)}}
+
+.container{max-width:940px;margin:0 auto;padding:30px 20px 80px;position:relative;z-index:1}
+
+.header{text-align:center;padding:50px 0 30px}
+.header-icon{font-size:60px;margin-bottom:15px;animation:iconPulse 2s ease-in-out infinite;filter:drop-shadow(0 0 20px var(--pink))}
+@keyframes iconPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.1) rotate(3deg)}}
+.header h1{font-family:'Press Start 2P',monospace;font-size:clamp(14px,3.5vw,26px);background:linear-gradient(135deg,var(--pink),var(--orange),var(--yellow),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.8;filter:drop-shadow(0 0 30px rgba(255,41,117,0.3))}
+.header .sub{font-family:'Orbitron',sans-serif;font-size:clamp(9px,1.8vw,13px);color:var(--cyan);text-shadow:0 0 15px var(--cyan);margin-top:12px;letter-spacing:8px;text-transform:uppercase;opacity:.8}
+.header .line{width:200px;height:2px;margin:20px auto 0;background:linear-gradient(90deg,transparent,var(--pink),var(--cyan),transparent)}
+
+.gen-wrap{text-align:center;margin:35px 0 25px}
+.gen-btn{font-family:'Press Start 2P',monospace;font-size:clamp(13px,2.8vw,20px);padding:22px 60px;color:#fff;border:none;cursor:pointer;text-transform:uppercase;letter-spacing:3px;position:relative;background:linear-gradient(135deg,var(--pink),#ff1050,var(--orange));background-size:200% 200%;clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%);text-shadow:0 2px 8px rgba(0,0,0,.5);transition:transform .15s;animation:btnGrad 3s ease-in-out infinite,btnPulse 1.8s ease-in-out infinite}
+.gen-btn::before{content:'';position:absolute;inset:-3px;background:linear-gradient(135deg,var(--pink),var(--yellow),var(--cyan),var(--purple));clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%);z-index:-1;background-size:300% 300%;animation:borderRot 4s linear infinite}
+@keyframes borderRot{0%{background-position:0 0}100%{background-position:100% 100%}}
+@keyframes btnGrad{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes btnPulse{0%,100%{box-shadow:0 0 20px rgba(255,41,117,.3),0 8px 30px rgba(255,41,117,.15);transform:scale(1)}50%{box-shadow:0 0 50px rgba(255,41,117,.5),0 15px 60px rgba(255,41,117,.25);transform:scale(1.03)}}
+.gen-btn:hover{transform:scale(1.06)!important}
+.gen-btn:active{transform:scale(.96)!important;animation:none}
+.gen-btn.spinning{pointer-events:none;opacity:.7;animation:none}
+
+.controls{background:var(--card);border:1px solid rgba(255,41,117,.15);padding:28px 35px;margin:0 0 20px;position:relative;overflow:hidden}
+.controls::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pink),var(--purple),var(--cyan))}
+.ctrl-label{font-family:'Orbitron',sans-serif;font-size:13px;color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.3);text-transform:uppercase;letter-spacing:3px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.ctrl-label .val{color:var(--yellow);font-size:28px;font-weight:900;text-shadow:0 0 15px var(--yellow)}
+.slider-row{display:flex;align-items:center;gap:15px}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--pink),var(--purple),var(--cyan));border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:var(--yellow);cursor:pointer;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);box-shadow:0 0 20px var(--yellow);transition:transform .2s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3)}
+input[type=number]{width:65px;background:rgba(0,0,0,.5);border:1px solid rgba(255,41,117,.3);color:var(--yellow);font-family:'Orbitron',sans-serif;font-size:18px;text-align:center;padding:8px 4px;outline:none}
+input[type=number]:focus{border-color:var(--pink);box-shadow:0 0 15px rgba(255,41,117,.3)}
+
+.slots-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.slot{background:var(--card);border:1px solid rgba(255,255,255,.06);overflow:hidden;position:relative;transition:border-color .3s,box-shadow .3s}
+.slot:hover{border-color:rgba(255,255,255,.12)}
+.slot.revealed{border-color:rgba(255,41,117,.35)!important;box-shadow:0 0 20px rgba(255,41,117,.1)}
+.slot.is-locked{border-color:rgba(255,230,0,.25)!important;box-shadow:0 0 15px rgba(255,230,0,.08)}
+
+.slot-top{display:flex;align-items:center;padding:12px 18px 10px;gap:10px}
+.slot-bar{width:4px;height:32px;border-radius:1px;flex-shrink:0}
+.slot-icon{font-size:20px;flex-shrink:0}
+.slot-title{font-family:'Orbitron',sans-serif;font-size:clamp(10px,2vw,13px);text-transform:uppercase;letter-spacing:3px;flex:1}
+.slot-btns{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+.slot-value-row{padding:0 18px 12px 40px;display:flex;align-items:center;gap:10px}
+.roulette-display{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:clamp(14px,2.5vw,17px);letter-spacing:.5px;flex:1;min-height:26px;display:flex;align-items:center;overflow:hidden}
+.reel-text{display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:color .2s}
+
+.icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4);font-size:14px;cursor:pointer;border-radius:2px;transition:all .2s;flex-shrink:0}
+.icon-btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,.07)}
+.icon-btn.reroll-btn:hover{transform:rotate(180deg)}
+.icon-btn.expand-btn.open{transform:rotate(180deg)}
+
+.lock-btn{font-size:16px}
+.lock-btn.unlocked{color:rgba(255,255,255,.25);border-color:rgba(255,255,255,.08)}
+.lock-btn.unlocked:hover{color:var(--yellow);border-color:rgba(255,230,0,.4);background:rgba(255,230,0,.06)}
+.lock-btn.locked{color:var(--yellow)!important;border-color:rgba(255,230,0,.5)!important;background:rgba(255,230,0,.1)!important;box-shadow:0 0 10px rgba(255,230,0,.15)}
+.lock-btn.locked:hover{color:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.04)!important;box-shadow:none}
+
+.lock-badge{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--yellow);letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 8px rgba(255,230,0,.4);opacity:0;transition:opacity .2s;flex-shrink:0}
+.is-locked .lock-badge{opacity:1}
+
+.slot-body{padding:0 18px 14px 18px;display:none;flex-wrap:wrap;gap:6px;border-top:1px solid rgba(255,255,255,.04);padding-top:12px}
+.slot-body.open{display:flex}
+.tag{padding:6px 12px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:.5px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02);color:rgba(255,255,255,.5);cursor:pointer;transition:all .2s;text-transform:uppercase;border-radius:1px}
+.tag:hover{border-color:rgba(255,41,117,.4);color:#fff;background:rgba(255,41,117,.06)}
+.tag.selected{border-color:var(--cyan);background:rgba(0,240,255,.08);color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,.2)}
+.tag.active{border-color:var(--pink);background:rgba(255,41,117,.1);color:#fff;box-shadow:0 0 10px rgba(255,41,117,.12)}
+
+.c-pink{color:var(--pink);text-shadow:0 0 10px var(--pink)}
+.c-cyan{color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+.c-yellow{color:var(--yellow);text-shadow:0 0 10px var(--yellow)}
+.c-orange{color:var(--orange);text-shadow:0 0 10px var(--orange)}
+.c-purple{color:var(--purple);text-shadow:0 0 10px var(--purple)}
+.c-green{color:var(--green);text-shadow:0 0 10px var(--green)}
+.b-pink{background:var(--pink)}.b-cyan{background:var(--cyan)}.b-yellow{background:var(--yellow)}
+.b-orange{background:var(--orange)}.b-purple{background:var(--purple)}.b-green{background:var(--green)}
+
+.result-wrap{margin-top:10px;background:var(--card);border:1px solid rgba(255,41,117,.25);position:relative;overflow:hidden;opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.result-wrap.visible{opacity:1;transform:translateY(0)}
+.result-header{display:flex;align-items:center;gap:10px;padding:14px 25px;background:linear-gradient(135deg,rgba(255,41,117,.15),rgba(184,41,255,.08));border-bottom:1px solid rgba(255,41,117,.15)}
+.result-header span{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--pink);letter-spacing:2px}
+.result-header .dot{width:6px;height:6px;border-radius:50%;background:var(--pink);animation:dotBlink 1s infinite}
+@keyframes dotBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.result{padding:25px 28px 20px;font-size:17px;line-height:1.9;color:rgba(255,255,255,.75);white-space:pre-wrap;word-break:break-word}
+.result .hl-pink{color:var(--pink);font-weight:700}
+.result .hl-cyan{color:var(--cyan);font-weight:700}
+.result .hl-yellow{color:var(--yellow);font-weight:700}
+.result .hl-green{color:var(--green);font-weight:700}
+.result .hl-orange{color:var(--orange);font-weight:700}
+.result-actions{display:flex;gap:10px;padding:0 28px 20px}
+.act-btn{font-family:'Orbitron',sans-serif;font-size:11px;padding:10px 22px;background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);cursor:pointer;text-transform:uppercase;letter-spacing:2px;border-radius:1px;transition:all .2s}
+.act-btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,.05)}
+.act-btn.copied{border-color:var(--green);color:var(--green)}
+
+.placeholder-box{text-align:center;padding:60px 20px;background:var(--card);border:1px dashed rgba(255,255,255,.08);margin-top:10px}
+.placeholder-box .icon{font-size:40px;margin-bottom:12px;opacity:.3}
+.placeholder-box .txt{font-family:'Orbitron',sans-serif;font-size:11px;color:rgba(255,255,255,.2);letter-spacing:4px;text-transform:uppercase}
+
+.sound-line{position:fixed;bottom:0;left:0;right:0;height:3px;z-index:100}
+.sound-line.active{background:linear-gradient(90deg,var(--pink),var(--cyan),var(--yellow),var(--purple),var(--pink));background-size:200% 100%;animation:soundWave .5s linear infinite}
+@keyframes soundWave{to{background-position:-200% 0}}
+
+.footer{text-align:center;padding:50px 0 20px;font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,41,117,.2);letter-spacing:5px}
+
+@media(max-width:600px){
+  .container{padding:15px 12px 50px}
+  .controls{padding:20px 18px}
+  .slot-top{padding:10px 12px 8px}
+  .slot-value-row{padding:0 12px 10px 12px}
+  .slot-body{padding:0 12px 12px;padding-top:10px}
+  .result{padding:20px 16px 16px;font-size:14px}
+  .gen-btn{padding:18px 30px}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow1"></div><div class="bg-glow2"></div><div class="bg-glow3"></div>
+<div class="sound-line" id="soundLine"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="header-icon">🎮</div>
+    <h1>RANDOM GAME<br>PROMPT GENERATOR</h1>
+    <div class="sub">// create your next masterpiece //</div>
+    <div class="line"></div>
+  </div>
+
+  <div class="gen-wrap">
+    <button class="gen-btn" id="genBtn" onclick="startGenerate()">⚡ СГЕНЕРИРОВАТЬ ⚡</button>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-label">
+      <span>КОЛИЧЕСТВО МЕХАНИК</span>
+      <span class="val" id="mechCount">3</span>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="mechSlider" min="1" max="8" value="3" oninput="syncSlider(this.value)">
+      <input type="number" id="mechInput" min="1" max="15" value="3" oninput="syncInput(this.value)">
+    </div>
+  </div>
+
+  <div class="slots-grid" id="slotsGrid"></div>
+
+  <div id="resultArea">
+    <div class="placeholder-box" id="placeholder">
+      <div class="icon">▲</div>
+      <div class="txt">нажми кнопку для генерации</div>
+    </div>
+  </div>
+
+  <div class="footer">▲▲▲ HOTLINE PROMPT ▲▲▲</div>
+</div>
+
+<script>
+const CATS = [
+  {key:'genre',title:'ЖАНР',icon:'🎯',color:'pink',multi:false,
+   items:["Action","RPG","Roguelike","Metroidvania","Platformer","Shooter","Horror","Survival","Strategy","Puzzle","Fighting","Racing","Stealth","Tower Defense","Beat'em Up","Dungeon Crawler","Battle Royale","Bullet Hell","Card Game","Auto-battler","City Builder","Sandbox","Visual Novel","Rhythm","Souls-like","Hack & Slash","Adventure","MMORPG","Tactical RPG","Idle/Clicker"]},
+  {key:'style',title:'СТИЛЬ',icon:'🎨',color:'cyan',multi:false,
+   items:["Pixel Art","Low-Poly","Cel-Shading","Realistic","Neon/Synthwave","Hand-Drawn","Voxel","Isometric","Minimalist","Gothic","Cyberpunk","Anime","Noir","Watercolor","Retro 8-bit","PS1 Aesthetic","Flat Design","Ukiyo-e","Paper Craft","Glitch Art","Dieselpunk","Brutalist","Chibi","Stained Glass","Claymation"]},
+  {key:'setting',title:'СЕТТИНГ',icon:'🌍',color:'yellow',multi:false,
+   items:["Космос","Постапокалипсис","Средневековье","Киберпанк","Древний Египет","Подводный мир","Ад/Преисподняя","Мегаполис","Дикий Запад","Япония Эдо","Стимпанк","Заброшенный завод","Параллельная реальность","Арктика","Джунгли","Мир грибов","Внутри компьютера","Мир снов","Античная Греция","Ночной город","Плавучий архипелаг","Лунная колония","Мир после потопа","Чернобыль","Зазеркалье"]},
+  {key:'mechanics',title:'МЕХАНИКИ',icon:'⚙️',color:'orange',multi:true,
+   items:["Bullet-time","Перемотка времени","Двойной прыжок","Графтинг","Стелс","Гравитация","Мутации","Маскировка","Перманентная смерть","Система морали","Декомпозиция оружия","Хакинг","Переключение измерений","Магнетизм","Волюм","Трансформация","Управление толпой","Строительство баз","Замедление","Двойная жизнь","Торговля","Призывание существ","Телепортация","Магическая система","Хук-кошка","Система репутации","Деформация мира","Звуковые волны","Система погоды","Симбиоз"]},
+  {key:'theme',title:'ТЕМА / НАРРАТИВ',icon:'📖',color:'purple',multi:false,
+   items:["Месть","Выживание","Предательство","Одиночество","Безумие","Искупление","Потеря","Потеря памяти","Петля времени","Заговор","Восстание","Побег","Двойник","Проклятие","Эволюция","Паранойя","Запретное знание","Утраченная цивилизация","Бессмертие","Экзистенция"]},
+  {key:'twist',title:'УНИКАЛЬНАЯ ФИШКА',icon:'🔀',color:'green',multi:false,
+   items:["Мир меняется от музыки","Враги — отражения игрока","Каждая смерть меняет мир","Нет HUD — всё в мире","Играешь за злодея","Мир рисуется на ходу","Время = валюта","Всё — один уровень","Игра ломает 4-ю стену","Чем тише — тем сильнее","Одна жизнь — один мир","Цвет = способность","Игра учится у игрока","Карта — это персонаж","Мир из слов","Сердцебиение влияет","Мир без текста","AI-напарник с характером","Мульти-жанр в одной игре","Можно играть только ночью"]}
+];
+
+const lockState = {};
+CATS.forEach(c => lockState[c.key] = false);
+
+function buildSlots(){
+  const grid = document.getElementById('slotsGrid');
+  grid.innerHTML = CATS.map(cat => `
+    <div class="slot" id="slot-${cat.key}" data-cat="${cat.key}">
+      <div class="slot-top">
+        <div class="slot-bar b-${cat.color}"></div>
+        <span class="slot-icon">${cat.icon}</span>
+        <span class="slot-title c-${cat.color}">${cat.title}</span>
+        <div class="slot-btns">
+          <div class="icon-btn lock-btn unlocked" id="lockBtn-${cat.key}" onclick="toggleLock('${cat.key}')" title="Зафиксировать">🔓</div>
+          <div class="icon-btn reroll-btn" onclick="rerollOne('${cat.key}')" title="Перемешать">↻</div>
+          <div class="icon-btn expand-btn" id="expand-${cat.key}" onclick="toggleBody('${cat.key}')">▼</div>
+        </div>
+      </div>
+      <div class="slot-value-row">
+        <div class="roulette-display c-${cat.color}">
+          <span class="reel-text" id="reel-${cat.key}" style="opacity:.35">RANDOM</span>
+        </div>
+        <span class="lock-badge" id="lockBadge-${cat.key}">🔒 LOCKED</span>
+      </div>
+      <div class="slot-body" id="body-${cat.key}">
+        ${cat.items.map(item => `<span class="tag" onclick="selectTag(this,'${cat.key}')">${item}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleBody(key){
+  const body = document.getElementById('body-'+key);
+  const btn = document.getElementById('expand-'+key);
+  body.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function selectTag(el, key){
+  event.stopPropagation();
+  const cat = CATS.find(c=>c.key===key);
+  if(cat.multi){
+    el.classList.toggle('selected');
+  } else {
+    const was = el.classList.contains('selected');
+    el.parentElement.querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));
+    if(!was) el.classList.add('selected');
+  }
+  refreshReel(key);
+}
+
+function refreshReel(key){
+  const selected = getSelected(key);
+  const reel = document.getElementById('reel-'+key);
+  if(selected.length > 0){
+    reel.textContent = selected.join(' · ');
+    reel.style.opacity = '1';
+    if(!lockState[key]) autoLock(key);
+  } else {
+    reel.textContent = 'RANDOM';
+    reel.style.opacity = '.35';
+    if(lockState[key]) setLock(key, false);
+  }
+}
+
+function autoLock(key){ setLock(key, true); }
+function toggleLock(key){ setLock(key, !lockState[key]); }
+
+function setLock(key, val){
+  lockState[key] = val;
+  const slot = document.getElementById('slot-'+key);
+  const btn = document.getElementById('lockBtn-'+key);
+  if(val){
+    btn.textContent = '🔒';
+    btn.classList.remove('unlocked');
+    btn.classList.add('locked');
+    slot.classList.add('is-locked');
+  } else {
+    btn.textContent = '🔓';
+    btn.classList.remove('locked');
+    btn.classList.add('unlocked');
+    slot.classList.remove('is-locked');
+  }
+}
+
+function getSelected(key){
+  return Array.from(document.querySelectorAll(`#body-${key} .tag.selected`)).map(t=>t.textContent);
+}
+
+function pick(arr, n=1){
+  const s=[...arr].sort(()=>Math.random()-.5);
+  return n===1?s[0]:s.slice(0,n);
+}
+
+function getVal(key){
+  if(lockState[key]){
+    const sel = getSelected(key);
+    if(sel.length > 0) return sel;
+  }
+  const cat = CATS.find(c=>c.key===key);
+  const n = key==='mechanics' ? (parseInt(document.getElementById('mechInput').value)||3) : 1;
+  const sel = getSelected(key);
+  if(sel.length > 0) return key==='mechanics' ? sel : sel[0];
+  return n===1 ? pick(cat.items) : pick(cat.items, n);
+}
+
+function syncSlider(v){document.getElementById('mechInput').value=v;document.getElementById('mechCount').textContent=v}
+function syncInput(v){v=Math.max(1,Math.min(15,parseInt(v)||1));document.getElementById('mechSlider').value=Math.min(v,8);document.getElementById('mechInput').value=v;document.getElementById('mechCount').textContent=v}
+
+function animateReel(key, finalValue, duration, delay){
+  return new Promise(resolve=>{
+    setTimeout(()=>{
+      const reel = document.getElementById('reel-'+key);
+      const slot = document.getElementById('slot-'+key);
+      const items = CATS.find(c=>c.key===key).items;
+      slot.style.borderColor='rgba(255,41,117,0.4)';
+      slot.style.boxShadow='0 0 25px rgba(255,41,117,0.12)';
+      reel.style.opacity='1';
+      let elapsed=0,ci=55,idx=Math.floor(Math.random()*items.length);
+      const spin=()=>{
+        elapsed+=ci;
+        idx=(idx+1)%items.length;
+        reel.textContent=items[idx];
+        if(elapsed>duration*.65) ci=55+((elapsed-duration*.65)/(duration*.35))*220;
+        if(elapsed<duration){setTimeout(spin,ci)}
+        else{
+          reel.textContent = Array.isArray(finalValue) ? finalValue.join(' · ') : finalValue;
+          slot.classList.add('revealed');
+          slot.style.boxShadow='0 0 40px rgba(255,41,117,0.25)';
+          setTimeout(()=>{slot.style.boxShadow='0 0 15px rgba(255,41,117,0.08)'},350);
+          document.querySelectorAll(`#body-${key} .tag`).forEach(t=>t.classList.remove('active'));
+          const finals = Array.isArray(finalValue) ? finalValue : [finalValue];
+          finals.forEach(fv=>{
+            document.querySelectorAll(`#body-${key} .tag`).forEach(t=>{
+              if(t.textContent===fv && !t.classList.contains('selected')) t.classList.add('active');
+            });
+          });
+          resolve();
+        }
+      };
+      spin();
+    }, delay);
+  });
+}
+
+function flashLocked(key, delay){
+  return new Promise(resolve=>{
+    setTimeout(()=>{
+      const slot = document.getElementById('slot-'+key);
+      slot.style.borderColor='rgba(255,230,0,0.6)';
+      slot.style.boxShadow='0 0 30px rgba(255,230,0,0.2)';
+      setTimeout(()=>{
+        slot.style.borderColor='rgba(255,230,0,0.25)';
+        slot.style.boxShadow='0 0 15px rgba(255,230,0,0.08)';
+        slot.classList.add('revealed');
+        resolve();
+      }, 400);
+    }, delay);
+  });
+}
+
+function rerollOne(key){
+  event.stopPropagation();
+  if(lockState[key]) return;
+  const cat = CATS.find(c=>c.key===key);
+  document.querySelectorAll(`#body-${key} .tag`).forEach(t=>t.classList.remove('selected','active'));
+  animateReel(key, pick(cat.items), 900, 0);
+}
+
+let isGenerating = false;
+
+async function startGenerate(){
+  if(isGenerating) return;
+  isGenerating = true;
+  const btn = document.getElementById('genBtn');
+  btn.classList.add('spinning');
+  btn.textContent = '⏳ ГЕНЕРАЦИЯ...';
+  document.getElementById('soundLine').classList.add('active');
+
+  document.querySelectorAll('.slot').forEach(s=>{
+    s.classList.remove('revealed');
+    s.style.boxShadow='';
+    if(!s.classList.contains('is-locked')) s.style.borderColor='';
+  });
+  document.querySelectorAll('.tag.active').forEach(t=>t.classList.remove('active'));
+
+  const results = {};
+  for(const cat of CATS){
+    const val = getVal(cat.key);
+    results[cat.key] = Array.isArray(val) ? val : (cat.key==='mechanics' ? [val] : val);
+  }
+  if(!Array.isArray(results.mechanics)) results.mechanics = [results.mechanics];
+
+  const delays    = [0,   350, 700, 1050, 1500, 2000];
+  const durations = [1000,1000,1000,1200, 1000, 1200];
+
+  const promises = CATS.map((cat, i)=>{
+    if(lockState[cat.key]) return flashLocked(cat.key, delays[i]);
+    const final = cat.key==='mechanics' ? results.mechanics : results[cat.key];
+    return animateReel(cat.key, final, durations[i], delays[i]);
+  });
+
+  await Promise.all(promises);
+  await new Promise(r=>setTimeout(r,350));
+
+  const mechs = results.mechanics;
+  const mechLine = mechs.map(m=>`<span class="hl-yellow">【${m}】</span>`).join('  ');
+  const html = `
+<div class="result-wrap visible" id="resultWrap">
+  <div class="result-header"><span class="dot"></span><span>GENERATED PROMPT</span></div>
+  <div class="result">
+<span class="hl-pink">► ЖАНР:</span>        <span class="hl-cyan">${results.genre}</span>
+
+<span class="hl-pink">► СТИЛЬ:</span>        <span class="hl-cyan">${results.style}</span>
+
+<span class="hl-pink">► СЕТТИНГ:</span>      <span class="hl-cyan">${results.setting}</span>
+
+<span class="hl-pink">► ТЕМА:</span>         <span class="hl-cyan">${results.theme}</span>
+
+<span class="hl-pink">► МЕХАНИКИ (${mechs.length}):</span>
+${mechLine}
+
+<span class="hl-pink">► ФИШКА:</span>
+<span class="hl-green">★ ${results.twist}</span>
+
+<span style="color:rgba(255,255,255,.15)">───────────────────────────────────</span>
+
+<span class="hl-orange">📋 ПРОМПТ:</span>
+Создай концепт <span class="hl-cyan">${results.genre}</span> игры в визуальном стиле <span class="hl-cyan">${results.style}</span>. Действие разворачивается в сеттинге — <span class="hl-cyan">${results.setting}</span>. Главная тема нарратива — <span class="hl-cyan">${results.theme}</span>. Ключевые механики: ${mechs.map(m=>`<span class="hl-yellow">${m}</span>`).join(', ')}. Уникальная фишка: <span class="hl-green">${results.twist}</span>.
+  </div>
+  <div class="result-actions">
+    <button class="act-btn" onclick="copyPrompt()">📋 СКОПИРОВАТЬ</button>
+    <button class="act-btn" onclick="startGenerate()">🔀 ЕЩЁ РАЗ</button>
+  </div>
+</div>`;
+
+  document.getElementById('resultArea').innerHTML = html;
+  setTimeout(()=>document.getElementById('resultWrap').scrollIntoView({behavior:'smooth',block:'center'}), 80);
+
+  btn.classList.remove('spinning');
+  btn.textContent = '⚡ СГЕНЕРИРОВАТЬ ⚡';
+  document.getElementById('soundLine').classList.remove('active');
+  isGenerating = false;
+}
+
+function copyPrompt(){
+  const res = document.querySelector('.result');
+  if(!res) return;
+  navigator.clipboard.writeText(res.innerText).then(()=>{
+    const btn = document.querySelector('.act-btn');
+    btn.textContent='✓ СКОПИРОВАНО';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 СКОПИРОВАТЬ';btn.classList.remove('copied')},1500);
+  });
+}
+
+buildSlots();
+</script>
+</body>
+</html>
